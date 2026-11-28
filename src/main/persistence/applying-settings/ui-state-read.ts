@@ -1,3 +1,4 @@
+import { normalizeOffices } from '../../../shared/offices/office-record'
 import { normalizeAgentTaskGroupsByWorkspace } from '../../../shared/agent-task-groups/agent-task-groups'
 import { normalizeGitGraphFilters } from '../../../shared/git/history/git-graph-filters'
 import { normalizeExplorerDisplayRootByWorktree } from '../../../shared/file-listing/file-explorer-display-root'
@@ -86,6 +87,7 @@ export function getPersistedUI(
     agentTaskGroupsByWorkspace: normalizeAgentTaskGroupsByWorkspace(
       state.ui?.agentTaskGroupsByWorkspace
     ),
+    offices: normalizeOffices(state.ui?.offices),
     featureTipsSeenIds: normalizeFeatureTipIds(state.ui?.featureTipsSeenIds),
     contextualToursSeenIds: normalizeContextualTourIds(state.ui?.contextualToursSeenIds),
     featureInteractions: normalizeFeatureInteractions(state.ui?.featureInteractions),

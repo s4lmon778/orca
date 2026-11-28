@@ -33,6 +33,7 @@ import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchain
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
 import { SidebarBotsSection } from '@/components/bots/SidebarBotsSection'
+import { SidebarOfficeSection } from '@/components/office/SidebarOfficeSection'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragOverlay } from './SidebarSectionDragOverlay'
@@ -232,6 +233,8 @@ function Sidebar({
       <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
     </SidebarBotsSplit>
   ) : null
+  // Offices sit right above Projects, whichever way Bots and Projects are ordered.
+  const officeSection = sidebarBody !== 'agents' ? <SidebarOfficeSection key="office" /> : null
   const projectsSection = (
     <React.Fragment key="projects">
       <SidebarHeader
@@ -316,7 +319,9 @@ function Sidebar({
               >
                 <SidebarContentViewport>
                   <SidebarNav />
-                  {projectsFirst ? [projectsSection, botsSection] : [botsSection, projectsSection]}
+                  {projectsFirst
+                    ? [officeSection, projectsSection, botsSection]
+                    : [botsSection, officeSection, projectsSection]}
                 </SidebarContentViewport>
                 <SidebarSectionDragOverlay sidebarStyle={leftSidebarStyle} />
               </DndContext>

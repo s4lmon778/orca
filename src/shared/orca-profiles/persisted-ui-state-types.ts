@@ -1,3 +1,4 @@
+import type { Office } from '../offices/office-record'
 import type { AgentTaskGroupsByWorkspace } from '../agent-task-groups/agent-task-groups'
 import type { GitHistoryRefs } from '../git/history/git-history-types'
 import type { BotChatFold } from '../bots/bot-chat-tree'
@@ -103,6 +104,8 @@ export type PersistedUIState = {
   notificationsMutedByWorktree?: Record<string, boolean>
   /** Sidebar task groups for agent conversations, by host-qualified workspace identity. Absent means none. */
   agentTaskGroupsByWorkspace?: AgentTaskGroupsByWorkspace
+  /** Offices: agents that take work from one chat into a chosen workspace. Absent means none. */
+  offices?: Office[]
   filterRepoIds: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
   agentsVisibleHostIds?: VisibleWorkspaceHostIds
