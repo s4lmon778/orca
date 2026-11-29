@@ -11,6 +11,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useAppStore } from '@/store/index'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useTranslate } from '@/i18n/use-translate'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import {
@@ -97,7 +98,7 @@ export function OfficeRunsInFields({
     useShallow((s) => ({
       repos: s.repos,
       projectGroups: s.projectGroups,
-      worktreesByRepo: s.worktreesByRepo,
+      worktreesByRepo: selectWorktreesByRepo(s),
       agentTaskGroupsByWorkspace: s.agentTaskGroupsByWorkspace
     }))
   )

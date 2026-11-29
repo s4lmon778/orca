@@ -30950,7 +30950,11 @@
     },
     "row": {
       "delete": "Delete Office",
-      "settings": "Office Settings…"
+      "settings": "Office Settings…",
+      "members_one": "{{count}} agent",
+      "members_other": "{{count}} agents",
+      "membersWithBot_one": "{{count}} agent · Orca Bot {{mode}}",
+      "membersWithBot_other": "{{count}} agents · Orca Bot {{mode}}"
     },
     "page": {
       "empty": "An office lets you send work to several agents from one chat. Their sessions run in the workspace you pick."
@@ -30960,7 +30964,9 @@
       "expand": "Expand Office",
       "collapse": "Collapse Office",
       "title": "Office",
-      "empty": "Set up an office for your agents"
+      "emptyCardTitle": "Your agents, one chat",
+      "summary_one": "{{action}}, {{count}} office",
+      "summary_other": "{{action}}, {{count}} offices"
     },
     "chat": {
       "emptyMembers": "Send a message and each agent that is on starts a session on it. Their progress and replies show up here.",

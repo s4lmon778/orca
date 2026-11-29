@@ -1,80 +1,109 @@
 import React from 'react'
-import { Building2, Plus, Settings2, Trash2 } from 'lucide-react'
-import { useShallow } from 'zustand/react/shallow'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
-import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace-card/surface/worktree-card-surface'
 import { SidebarSectionHeader } from '@/components/sidebar/SidebarSectionHeader'
+import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
-import { deleteOfficeWithUndo } from './office-delete'
-import type { Office } from '../../../../shared/offices/office-record'
+import { SidebarOfficeRow, OfficeTile } from './SidebarOfficeRow'
 
 export const OFFICE_SECTION_GROUP_KEY = 'office-section'
 
-/** The sidebar's Office section, above Projects: each office opens its chat. */
+/** Folded, the section keeps one tile per office in its header, each opening that office. */
+const FOLDED_PREVIEW_LIMIT = 6
+
+/** The sidebar's Office section: a section of its own like Bots, above Projects. */
 export function SidebarOfficeSection(): React.JSX.Element {
   const t = useTranslate()
   const offices = useAppStore((s) => s.offices)
   const collapsed = useAppStore((s) => s.collapsedGroups.has(OFFICE_SECTION_GROUP_KEY))
   const toggleCollapsedGroup = useAppStore((s) => s.toggleCollapsedGroup)
   const setOfficeDialog = useAppStore((s) => s.setOfficeDialog)
+  const openOffice = useAppStore((s) => s.openOffice)
   const newLabel = t('office.section.new', 'New office')
   const collapseLabel = collapsed
     ? t('office.section.expand', 'Expand Office')
     : t('office.section.collapse', 'Collapse Office')
+  const toggle = (): void => toggleCollapsedGroup(OFFICE_SECTION_GROUP_KEY)
+  const newOffice = (): void => setOfficeDialog({ officeId: null })
 
   return (
-    <div className="flex shrink-0 flex-col">
+    // Its own block, like Bots: a divider below it, and a list that scrolls within its share of the sidebar.
+    <div
+      data-sidebar-office-section=""
+      className={cn(
+        'relative flex min-h-12 shrink-0 flex-col border-b border-worktree-sidebar-border pb-2',
+        '[[data-sidebar-content-viewport]>&]:-mr-1 [[data-sidebar-content-viewport]>&]:pr-1',
+        'max-h-[30%]'
+      )}
+    >
       <SidebarSectionHeader
         title={t('office.section.title', 'Office')}
         sectionId="office"
         fold={{
           collapsed,
-          label: collapseLabel,
-          onToggle: () => toggleCollapsedGroup(OFFICE_SECTION_GROUP_KEY),
-          disabled: offices.length === 0
+          label: t('office.section.summary', '{{action}}, {{count}} offices', {
+            action: collapseLabel,
+            count: offices.length,
+            defaultValue_one: '{{action}}, {{count}} office'
+          }),
+          tooltip: collapseLabel,
+          onToggle: toggle
         }}
+        summary={
+          collapsed && offices.length > 0 ? (
+            <span className="relative z-10 flex min-w-0 items-center gap-0.5">
+              {offices.slice(0, FOLDED_PREVIEW_LIMIT).map((office) => (
+                <Tooltip key={office.id}>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="rounded-[5px] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-worktree-sidebar-ring"
+                      aria-label={office.name}
+                      onClick={() => openOffice(office.id)}
+                    >
+                      <OfficeTile />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={6}>
+                    {office.name}
+                  </TooltipContent>
+                </Tooltip>
+              ))}
+            </span>
+          ) : null
+        }
         actions={
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="shrink-0"
-                aria-label={newLabel}
-                onClick={() => setOfficeDialog({ officeId: null })}
-              >
-                <Plus className="size-3" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" sideOffset={6}>
-              {newLabel}
-            </TooltipContent>
-          </Tooltip>
+          collapsed ? null : (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  className="shrink-0"
+                  aria-label={newLabel}
+                  onClick={newOffice}
+                >
+                  <Plus className="size-3" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" sideOffset={6}>
+                {newLabel}
+              </TooltipContent>
+            </Tooltip>
+          )
         }
       />
       {collapsed ? null : offices.length === 0 ? (
-        <button
-          type="button"
-          className="mx-2 flex h-7 items-center gap-2 rounded-md px-2 text-left text-xs text-muted-foreground hover:bg-worktree-sidebar-accent hover:text-foreground"
-          onClick={() => setOfficeDialog({ officeId: null })}
-        >
-          <Building2 className="size-3.5" aria-hidden />
-          {t('office.section.empty', 'Set up an office for your agents')}
-        </button>
+        <SidebarOfficeEmptyState onNewOffice={newOffice} />
       ) : (
-        <div className="flex flex-col gap-0.5 px-1" role="list">
+        <div
+          role="list"
+          className="relative flex min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-y-contain pb-1 pl-1 scrollbar-sleek"
+        >
           {offices.map((office) => (
             <SidebarOfficeRow key={office.id} office={office} />
           ))}
@@ -84,59 +113,34 @@ export function SidebarOfficeSection(): React.JSX.Element {
   )
 }
 
-function SidebarOfficeRow({ office }: { office: Office }): React.JSX.Element {
+const EMPTY_STATE_AGENTS = ['claude', 'codex', 'antigravity'] as const
+
+/** The Office section before the first office: a raised card like the Bots section's. */
+function SidebarOfficeEmptyState({ onNewOffice }: { onNewOffice: () => void }): React.JSX.Element {
   const t = useTranslate()
-  const { isActive, openOffice, setOfficeDialog } = useAppStore(
-    useShallow((s) => ({
-      isActive: s.activeView === 'office' && s.activeOfficeId === office.id,
-      openOffice: s.openOffice,
-      setOfficeDialog: s.setOfficeDialog
-    }))
-  )
-  const members = office.members.filter((member) => member.enabled)
-  const open = (): void => openOffice(office.id)
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          role="listitem"
-          tabIndex={0}
-          data-worktree-card-surface="true"
-          data-worktree-card-active={isActive ? 'primary' : undefined}
-          aria-current={isActive ? 'page' : undefined}
-          className={cn(
-            WORKTREE_CARD_SURFACE_CLASS_NAME,
-            'flex cursor-pointer items-center gap-2 py-1.25 pr-2 pl-2',
-            !isActive && 'worktree-sidebar-card-hover'
-          )}
-          onClick={open}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault()
-              open()
-            }
-          }}
-        >
-          <Building2 className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="min-w-0 flex-1 truncate text-[13px] leading-5">{office.name}</span>
-          <span className="flex shrink-0 items-center gap-0.5" aria-hidden>
-            {members.slice(0, 4).map((member) => (
-              <AgentTypeIcon key={member.agent} agentType={member.agent} size={11} />
-            ))}
-          </span>
+    <div className="mx-2 rounded-[10px] bg-(--office-card) p-3 shadow-xs ring-1 ring-foreground/[0.08] ring-inset [--office-card:var(--background)] dark:shadow-none dark:ring-foreground/10 dark:[--office-card:color-mix(in_srgb,var(--foreground)_7%,var(--sidebar))]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
+        <span className="flex shrink-0 -space-x-1" aria-hidden="true">
+          {EMPTY_STATE_AGENTS.map((agent) => (
+            <span
+              key={agent}
+              className="flex size-5 items-center justify-center rounded-[5px] bg-background ring-2 ring-(--office-card)"
+            >
+              <AgentTypeIcon agentType={agent} size={12} />
+            </span>
+          ))}
+        </span>
+        <div className="max-w-full grow basis-16 text-[13px] leading-tight font-semibold break-words text-foreground">
+          {t('office.section.emptyCardTitle', 'Your agents, one chat')}
         </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-52">
-        <ContextMenuItem onSelect={() => setOfficeDialog({ officeId: office.id })}>
-          <Settings2 className="size-3.5" />
-          {t('office.row.settings', 'Office Settings…')}
-        </ContextMenuItem>
-        <ContextMenuSeparator />
-        <ContextMenuItem variant="destructive" onSelect={() => deleteOfficeWithUndo(office)}>
-          <Trash2 className="size-3.5" />
-          {t('office.row.delete', 'Delete Office')}
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+      </div>
+      <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <Button type="button" size="xs" onClick={onNewOffice}>
+          <Plus />
+          {t('office.section.new', 'New office')}
+        </Button>
+      </div>
+    </div>
   )
 }
