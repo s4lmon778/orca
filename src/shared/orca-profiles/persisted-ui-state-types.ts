@@ -145,6 +145,10 @@ export type PersistedUIState = {
   /** Dragged cap on the sidebar Bots section in px; absent or null keeps the default 40% cap. */
   sidebarBotsHeight?: number | null
   sidebarProjectsFirst?: boolean
+  /** Dragged cap on the sidebar Office section; null keeps its default cap. */
+  sidebarOfficeHeight?: number | null
+  /** Office's place among Bots, Office and Projects; null keeps it right above Projects. */
+  sidebarOfficeIndex?: number | null
   syncTaskStatusFromWorkspaceBoard?: boolean
   /** Migrate reversed defaults once; never infer later user order from IDs/labels. */
   _workspaceStatusesDefaultOrderMigrated?: boolean

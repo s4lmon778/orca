@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { SidebarSectionHeader } from '@/components/sidebar/SidebarSectionHeader'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarOfficeRow, OfficeTile } from './SidebarOfficeRow'
+import { SidebarOfficeSplit } from './SidebarOfficeSplit'
 
 export const OFFICE_SECTION_GROUP_KEY = 'office-section'
 
@@ -15,7 +15,11 @@ export const OFFICE_SECTION_GROUP_KEY = 'office-section'
 const FOLDED_PREVIEW_LIMIT = 6
 
 /** The sidebar's Office section: a section of its own like Bots, above Projects. */
-export function SidebarOfficeSection(): React.JSX.Element {
+export function SidebarOfficeSection({
+  projectsBelow
+}: {
+  projectsBelow: boolean
+}): React.JSX.Element {
   const t = useTranslate()
   const offices = useAppStore((s) => s.offices)
   const collapsed = useAppStore((s) => s.collapsedGroups.has(OFFICE_SECTION_GROUP_KEY))
@@ -30,18 +34,11 @@ export function SidebarOfficeSection(): React.JSX.Element {
   const newOffice = (): void => setOfficeDialog({ officeId: null })
 
   return (
-    // Its own block, like Bots: a divider below it, and a list that scrolls within its share of the sidebar.
-    <div
-      data-sidebar-office-section=""
-      className={cn(
-        'relative flex min-h-12 shrink-0 flex-col border-b border-worktree-sidebar-border pb-2',
-        '[[data-sidebar-content-viewport]>&]:-mr-1 [[data-sidebar-content-viewport]>&]:pr-1',
-        'max-h-[30%]'
-      )}
-    >
+    <SidebarOfficeSplit projectsBelow={projectsBelow} collapsed={collapsed}>
       <SidebarSectionHeader
         title={t('office.section.title', 'Office')}
         sectionId="office"
+        reorderable
         fold={{
           collapsed,
           label: t('office.section.summary', '{{action}}, {{count}} offices', {
@@ -109,7 +106,7 @@ export function SidebarOfficeSection(): React.JSX.Element {
           ))}
         </div>
       )}
-    </div>
+    </SidebarOfficeSplit>
   )
 }
 

@@ -1,3 +1,4 @@
+import { normalizeSidebarOfficeIndex } from '../../../shared/sidebar-section-order'
 import { normalizeOffices } from '../../../shared/offices/office-record'
 import { normalizeAgentTaskGroupsByWorkspace } from '../../../shared/agent-task-groups/agent-task-groups'
 import { normalizeGitGraphFilters } from '../../../shared/git/history/git-graph-filters'
@@ -61,6 +62,8 @@ export function getPersistedUI(
     workspaceBoardColumnWidth: clampWorkspaceBoardColumnWidth(state.ui?.workspaceBoardColumnWidth),
     sidebarBotsHeight: normalizeSidebarBotsHeight(state.ui?.sidebarBotsHeight) ?? undefined,
     sidebarProjectsFirst: state.ui?.sidebarProjectsFirst === true,
+    sidebarOfficeHeight: normalizeSidebarBotsHeight(state.ui?.sidebarOfficeHeight) ?? undefined,
+    sidebarOfficeIndex: normalizeSidebarOfficeIndex(state.ui?.sidebarOfficeIndex) ?? undefined,
     syncTaskStatusFromWorkspaceBoard: state.ui?.syncTaskStatusFromWorkspaceBoard === true,
     usagePercentageDisplay: normalizeUsagePercentageDisplay(state.ui?.usagePercentageDisplay),
     statusBarUsageMode: normalizeStatusBarUsageMode(state.ui?.statusBarUsageMode),

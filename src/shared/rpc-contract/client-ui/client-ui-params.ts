@@ -185,6 +185,8 @@ export const UiUpdateFields = z
     workspaceBoardColumnWidth: z.number().finite().optional(),
     sidebarBotsHeight: z.number().finite().nullable().optional(),
     sidebarProjectsFirst: z.boolean().optional(),
+    sidebarOfficeHeight: z.number().finite().nullable().optional(),
+    sidebarOfficeIndex: z.number().int().min(0).max(2).nullable().optional(),
     syncTaskStatusFromWorkspaceBoard: z.boolean().optional(),
     _workspaceStatusesDefaultOrderMigrated: z.boolean().optional(),
     _workspaceStatusesReorderedDefaultRepaired: z.boolean().optional(),
