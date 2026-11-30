@@ -23,6 +23,11 @@ import '../../db/dispatch-row-writer'
 import '../../db/attempt-outcome-projection'
 import { MAILBOX_POINTER_ENTER_ATTEMPTED } from '../../db/messages/mailbox-pointer-enter-state'
 
+// The 500 ms Enter timing below is the non-Windows settle; a Windows host waits longer for a
+// key-by-key read (covered in mailbox-pointer-windows-enter-delay.test.ts), so pin the host.
+vi.mock('../../../terminal/input/pty-write-host-platform', () => ({
+  resolvePtyWriteHostPlatform: () => 'linux'
+}))
 vi.mock('electron', () => ({
   app: { getPath: vi.fn(() => tmpdir()), isPackaged: false },
   BrowserWindow: { fromId: vi.fn(() => null) },

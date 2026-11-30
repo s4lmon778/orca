@@ -45,7 +45,8 @@ describe('mobile pairing userData path stability', () => {
   })
 
   afterEach(() => {
-    rmSync(root, { recursive: true, force: true })
+    // Windows can still be scanning the files just written; retry instead of failing the test.
+    rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     vi.resetModules()
   })
 

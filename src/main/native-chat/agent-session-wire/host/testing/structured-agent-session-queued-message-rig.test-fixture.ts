@@ -285,7 +285,8 @@ export async function createQueuedMessageTestRig(
   async function dispose(): Promise<void> {
     await host.flushAllStreamedEvents()
     await closeTestJournalHostDatabase(root)
-    await rm(root, { recursive: true, force: true })
+    // Windows can still be scanning the journal just closed; retry instead of failing the test.
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
   }
 
   return {

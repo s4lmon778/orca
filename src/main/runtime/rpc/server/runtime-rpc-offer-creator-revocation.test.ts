@@ -5,13 +5,19 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
 import { OrcaRuntimeService } from '../../orca-runtime'
+import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { OrcaRuntimeRpcServer } from './runtime-rpc'
 
 describe('revoking a paired client', () => {
   it('revokes the links minted from its terminal, used or not, and keeps the owner’s', async () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'orca-offer-creator-revoke-'))
+    // Revoking reads the orchestration database; an on-disk one stays open and Windows cannot
+    // delete the test's data folder afterwards.
+    const db = new OrchestrationDb(':memory:')
+    const runtime = new OrcaRuntimeService()
+    runtime.setOrchestrationDb(db)
     const server = new OrcaRuntimeRpcServer({
-      runtime: new OrcaRuntimeService(),
+      runtime,
       userDataPath,
       enableWebSocket: true,
       wsPort: 0
@@ -42,6 +48,7 @@ describe('revoking a paired client', () => {
       expect(registry.validateToken(owners.token)?.deviceId).toBe(owners.deviceId)
     } finally {
       await server.stop()
+      db.close()
       rmSync(userDataPath, { recursive: true, force: true })
     }
   })
