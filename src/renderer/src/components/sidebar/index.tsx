@@ -233,8 +233,9 @@ function Sidebar({
       <SidebarBotsSection onOpenBot={closeWorkspaceBoard} reorderable />
     </SidebarBotsSplit>
   ) : null
+  const officeShown = useAppStore((s) => s.settings?.showOfficeSection !== false)
   const officeSection =
-    sidebarBody !== 'agents' ? (
+    sidebarBody !== 'agents' && officeShown ? (
       <SidebarOfficeSection
         key="office"
         projectsBelow={sectionOrder.indexOf('office') < sectionOrder.indexOf('projects')}

@@ -3471,6 +3471,10 @@
     "section": {
       "summary_one": "{{action}}, {{count}} office",
       "summary_other": "{{action}}, {{count}} offices"
+    },
+    "settings": {
+      "openDescription_one": "{{count}} office on this computer.",
+      "openDescription_other": "{{count}} offices on this computer."
     }
   },
   "perfNotices": {

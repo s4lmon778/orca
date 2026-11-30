@@ -1,5 +1,6 @@
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import type { UISliceOffices } from './ui-slice-contract-offices'
+import { rewindHistoryIndexPastView } from './workspace-navigation-history'
 import {
   addOffice,
   addOfficePost,
@@ -34,6 +35,7 @@ export function createUiOfficeActions(set: UISliceSet, get: UISliceGet): Partial
       if (!get().offices.some((office) => office.id === officeId)) {
         return
       }
+      get().recordViewVisit({ kind: 'office', officeId })
       set((state) => ({
         activeOfficeId: officeId,
         activeView: 'office',
@@ -41,7 +43,11 @@ export function createUiOfficeActions(set: UISliceSet, get: UISliceGet): Partial
           state.activeView === 'office' ? state.previousViewBeforeOffice : state.activeView
       }))
     },
-    closeOfficePage: () => set((state) => ({ activeView: state.previousViewBeforeOffice })),
+    closeOfficePage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeOffice,
+        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'office')
+      })),
     createOffice: (settings) => {
       const id = createNonSecureContextUuid()
       return apply((offices) => addOffice(offices, { ...settings, id, createdAt: Date.now() }))

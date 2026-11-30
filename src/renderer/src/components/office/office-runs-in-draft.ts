@@ -6,6 +6,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { agentTaskGroupWorkspaceKey } from '@/components/sidebar/workspace-card/task-groups/agent-task-group-workspace-key'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { OfficeRunsIn } from '../../../../shared/offices/office-record'
+import { officeTaskGroupChoices } from './office-runs-in'
 
 /** Each level is an existing item or a new one named here, created when the office is saved. */
 export type RunsInDraft = {
@@ -28,24 +29,33 @@ export function emptyRunsInDraft(): RunsInDraft {
   }
 }
 
-/** A draft for the office's current Runs in, or for the workspace in front when it has none. */
+/**
+ * A draft for the office's current Runs in. A new office starts in the workspace in front; an
+ * office whose workspace or task group is gone shows that level empty, never a different one.
+ */
 export function initialRunsInDraft(
   state: AppState,
   runsIn: OfficeRunsIn | null,
   fallbackWorktreeId: string | null
 ): RunsInDraft {
-  const worktreeId = runsIn?.worktreeId ?? fallbackWorktreeId
+  const worktreeId = runsIn ? runsIn.worktreeId : fallbackWorktreeId
   const worktree = worktreeId
     ? findFirstIndexedWorktree(selectWorktreesByRepo(state) ?? {}, worktreeId)
     : undefined
   if (!worktree) {
     return emptyRunsInDraft()
   }
+  const groupStillThere =
+    runsIn?.taskGroupId !== undefined &&
+    officeTaskGroupChoices(state, worktree.id).some((group) => group.id === runsIn.taskGroupId)
   return {
     projectGroup: { kind: 'unchanged' },
     repoId: worktree.repoId,
     workspace: { kind: 'existing', id: worktree.id },
-    taskGroup: runsIn?.taskGroupId ? { kind: 'existing', id: runsIn.taskGroupId } : { kind: 'none' }
+    taskGroup:
+      groupStillThere && runsIn?.taskGroupId
+        ? { kind: 'existing', id: runsIn.taskGroupId }
+        : { kind: 'none' }
   }
 }
 

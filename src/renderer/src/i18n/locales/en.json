@@ -2027,7 +2027,8 @@
     "toggleFullScreen": "Toggle Full Screen",
     "undo": "Undo",
     "unhide": "Show All",
-    "zoom": "Zoom"
+    "zoom": "Zoom",
+    "showOfficeSection": "Show Office Section"
   },
   "tray": {
     "openOrca": "Open Orca",
@@ -31011,6 +31012,31 @@
     },
     "deleted": "Deleted {{name}}",
     "deletedDescription": "Its sessions stay in their workspace and in session history.",
-    "undo": "Undo"
+    "undo": "Undo",
+    "settings": {
+      "title": "Office",
+      "description": "Send work to several agents from one chat, and choose whether Office appears in the sidebar.",
+      "stepCreateTitle": "Pick the agents and where they run",
+      "stepCreateDescription": "Choose the agents, the Orca Bot’s part, and a project, workspace and task group — existing or new.",
+      "stepSendTitle": "Send work from the office chat",
+      "stepSendDescription": "Each agent that is on starts its own session, or the Orca Bot plans and hands out the parts.",
+      "stepReviewTitle": "Follow it in one place",
+      "stepReviewDescription": "Status and replies show in the chat; the sessions also sit in their task group in the sidebar.",
+      "showSection": "Show Office section",
+      "showSectionDescription": "Show your offices in the sidebar and in Cmd+J. Hiding them keeps every office and its chat.",
+      "howItWorksTitle": "How Office works",
+      "open": "Open your offices",
+      "newDescription": "Set up your first office.",
+      "openDescription_other": "{{count}} offices on this computer.",
+      "openDescription_one": "{{count}} office on this computer.",
+      "keywordOffice": "office",
+      "keywordAgents": "agents",
+      "keywordDelegate": "delegate",
+      "keywordSidebar": "sidebar"
+    },
+    "palette": {
+      "line": "Office · {{agents}}",
+      "section": "Offices"
+    }
   }
 }
