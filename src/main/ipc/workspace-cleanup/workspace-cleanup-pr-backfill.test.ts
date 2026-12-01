@@ -60,6 +60,8 @@ function createRepoWithFeatureWorktree(): {
   git(worktreePath, ['add', 'feature.txt'])
   git(worktreePath, ['commit', '-m', 'feature work'])
   const headOid = git(worktreePath, ['rev-parse', 'HEAD'])
+  // The id Git's own listing gives this worktree (forward slashes on Windows), as the scan builds it.
+  const listedPath = git(worktreePath, ['rev-parse', '--show-toplevel'])
   const repo: Repo = {
     id: 'repo-1',
     path: repoPath,
@@ -68,9 +70,9 @@ function createRepoWithFeatureWorktree(): {
     addedAt: 0
   }
   const worktree: Worktree = {
-    id: `repo-1::${worktreePath}`,
+    id: `repo-1::${listedPath}`,
     repoId: 'repo-1',
-    path: worktreePath,
+    path: listedPath,
     head: headOid,
     branch: 'refs/heads/feat/linked-pr',
     isBare: false,

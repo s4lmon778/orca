@@ -47,8 +47,7 @@ export function useOfficeSessionView(session: OfficeSession): OfficeSessionView 
         : readStructuredChatTabName(tab, s)
       : ''
   )
-  const paneKey =
-    tab && !session.terminalTabId ? chatPaneKey(session.sessionId) : ''
+  const paneKey = tab && !session.terminalTabId ? chatPaneKey(session.sessionId) : ''
   const read = useCallback(
     (projection: AppState['agentStatusByPaneKey']['projection']): string => {
       const entry = paneKey ? projection.row(paneKey)?.entry : undefined
