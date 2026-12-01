@@ -4,9 +4,9 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { readStructuredChatTabName } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { agentTaskGroupWorkspaceKey } from '@/components/sidebar/workspace-card/task-groups/agent-task-group-workspace-key'
 import {
-  structuredAgentSessionAddressTabId,
-  structuredAgentSessionPaneKey
-} from '../../../../../shared/agent-session/view/structured-agent-session-projection'
+  chatPaneAddressTabId,
+  chatPaneKey
+} from '../../../../../shared/agent-session/view/chat-pane-address'
 import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
 
 /**
@@ -22,13 +22,11 @@ export function rememberClosedChatTab(state: AppState, worktreeId: string, tab: 
     selectWorktreesByRepo(state) ?? {},
     worktreeId
   )?.hostId
-  const row = state.agentStatusByPaneKey.projection.row(
-    structuredAgentSessionPaneKey(tab.id, sessionId)
-  )
+  const row = state.agentStatusByPaneKey.projection.row(chatPaneKey(sessionId))
   const startedAt = row && row.startedAt > 0 ? row.startedAt : tab.createdAt
   state.rememberSidebarClosedChat(agentTaskGroupWorkspaceKey(worktreeId, executionHostId), {
     sessionId,
-    rowTabId: row?.tab.id ?? structuredAgentSessionAddressTabId(tab.id, sessionId),
+    rowTabId: row?.tab.id ?? chatPaneAddressTabId(sessionId),
     title: readStructuredChatTabName(tab, state),
     ...(tab.agentSessionAgent ? { agent: tab.agentSessionAgent } : {}),
     startedAt,

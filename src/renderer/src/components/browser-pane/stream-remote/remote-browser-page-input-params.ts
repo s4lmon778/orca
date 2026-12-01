@@ -11,6 +11,15 @@ import type {
   RemoteBrowserRuntimeTarget
 } from './remote-browser-page-input-model'
 
+/** The keyboard proxy's handlers: keys, pastes, and text the input method or layout produced. */
+export type RemoteBrowserKeyboardProxyHandlers = {
+  onKeyDown: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void
+  onKeyUp: () => void
+  onBlur: () => void
+  onPaste: (event: React.ClipboardEvent<HTMLTextAreaElement>) => void
+  onText: React.ReactEventHandler<HTMLTextAreaElement>
+}
+
 /** What a streamed page's pointer and keyboard input needs from its pane. */
 export type RemoteBrowserPageInputParams = {
   busy: boolean
@@ -21,6 +30,7 @@ export type RemoteBrowserPageInputParams = {
   hostContextMenus: RemoteBrowserHostContextMenus
   inputQueue: RemoteBrowserInputQueue
   imageRef: React.RefObject<HTMLImageElement | null>
+  keyboardProxyRef: React.RefObject<HTMLTextAreaElement | null>
   remoteViewportRef: React.RefObject<HTMLDivElement | null>
   remoteCssViewportSizeRef: React.MutableRefObject<RemoteBrowserViewportSize | null>
   remoteViewportSizeRef: React.MutableRefObject<RemoteBrowserViewportSize | null>
@@ -36,4 +46,5 @@ export type RemoteBrowserPageInputParams = {
   isActive: boolean
   mountedRef: React.RefObject<boolean>
   setPaneNotice: (notice: RemoteBrowserPaneNotice | null) => void
+  getPageUrl: () => string
 }

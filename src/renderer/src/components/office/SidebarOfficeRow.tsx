@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/context-menu'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { WORKTREE_CARD_SURFACE_CLASS_NAME } from '@/components/sidebar/workspace-card/surface/worktree-card-surface'
-import { formatShortTimeAgo } from '@/lib/time-format/short-time-ago'
+import { formatShortTimeAgo } from '../../../../shared/time-format/short-time-ago'
 import { useNow } from '@/lib/window-activity/use-now'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store/index'

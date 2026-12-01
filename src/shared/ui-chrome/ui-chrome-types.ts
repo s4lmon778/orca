@@ -59,7 +59,6 @@ export type AgentActivityDisplayMode = 'compact' | 'full'
 export type StatusBarItem =
   | 'claude'
   | 'codex'
-  | 'gemini'
   | 'antigravity'
   | 'opencode-go'
   | 'kimi'
@@ -133,6 +132,7 @@ export type TopLevelView =
   | 'automations'
   | 'space'
   | 'skills'
+  | 'plugins'
   | 'artifacts'
   | 'mobile'
   /** An office's chat, with its members and where it runs beside it. */

@@ -9,7 +9,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import { activateWorktreeFromSidebar } from '@/lib/workspace/activation/sidebar-worktree-activation'
 import { activateStructuredAgentSessionById } from '@/lib/agent-session/structured-agent-session-tab-activation'
 import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
-import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
 import type { OfficeSession } from '../../../../shared/offices/office-record'
 import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
 
@@ -47,8 +47,7 @@ export function useOfficeSessionView(session: OfficeSession): OfficeSessionView 
         : readStructuredChatTabName(tab, s)
       : ''
   )
-  const paneKey =
-    tab && !session.terminalTabId ? structuredAgentSessionPaneKey(tab.id, session.sessionId) : ''
+  const paneKey = tab && !session.terminalTabId ? chatPaneKey(session.sessionId) : ''
   const read = useCallback(
     (projection: AppState['agentStatusByPaneKey']['projection']): string => {
       const entry = paneKey ? projection.row(paneKey)?.entry : undefined

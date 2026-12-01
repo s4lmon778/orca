@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
 import { selectWorkspaceAgentTaskGroups } from '@/store/slices/ui/agent-task-group-source'
 import { openDesktopStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
-import { structuredAgentSessionAddressTabId } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneAddressTabId } from '../../../../../../shared/agent-session/view/chat-pane-address'
 import type { WorkspaceAgentTaskGroups } from '../../../../../../shared/agent-task-groups/agent-task-groups'
 import type { SidebarClosedChat } from '../../../../../../shared/agent-task-groups/sidebar-closed-chat-record'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -69,7 +69,7 @@ export async function reopenSidebarClosedChat(args: {
     })
     const store = useAppStore.getState()
     if (result.kind === 'opened') {
-      const rowTabId = structuredAgentSessionAddressTabId(result.tab.id, chat.sessionId)
+      const rowTabId = chatPaneAddressTabId(chat.sessionId)
       if (groupId && rowTabId !== chat.rowTabId) {
         store.assignTabToAgentTaskGroup(workspaceKey, rowTabId, groupId)
       }

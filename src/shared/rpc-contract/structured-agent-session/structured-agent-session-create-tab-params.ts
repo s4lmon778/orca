@@ -1,4 +1,5 @@
 import * as z from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { isAgentSessionSurfaceTabId } from '../../agent-session/view/agent-session-surface-tab-id'
 import { Identifier } from './structured-agent-session-identifiers'
 
@@ -15,5 +16,5 @@ export const CREATE_TAB_FIELDS = {
     .strict()
     .optional(),
   /** A folder inside the workspace for the chat to run in; the host refuses one outside it. */
-  launchDirectory: z.string().min(1).max(4096).optional()
+  launchDirectory: lazyZodSchema(() => z.string().min(1).max(4096).optional())
 }

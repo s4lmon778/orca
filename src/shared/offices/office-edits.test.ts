@@ -56,7 +56,7 @@ describe('offices', () => {
     const paused = setOfficeMemberEnabled(offices, 'o1', 'claude', false)
     expect(paused[0].members[0]).toEqual({ agent: 'claude', enabled: false })
     expect(setOfficeMemberEnabled(paused, 'o1', 'claude', false)).toBe(paused)
-    expect(setOfficeMemberEnabled(offices, 'o1', 'gemini', true)).toBe(offices)
+    expect(setOfficeMemberEnabled(offices, 'o1', 'opencode', true)).toBe(offices)
     expect(setOfficeBotMode(offices, 'o1', 'off')[0].bot).toEqual({ mode: 'off', agent: 'claude' })
   })
 
