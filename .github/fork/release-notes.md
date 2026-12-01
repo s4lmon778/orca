@@ -1,4 +1,4 @@
-Patched Orca for Windows and macOS, built on upstream Orca with these additions.
+Patched Orca for Windows and macOS: the latest upstream Orca (v1.4.284) with these additions.
 
 ## What's new
 
@@ -21,5 +21,4 @@ Patched Orca for Windows and macOS, built on upstream Orca with these additions.
 - **Open a repository's child folder as its own project**, with a picker that shows the path in the same style as the root.
 
 ### Fixes
-- Windows: JSON arguments survive `.cmd` shims that forward to Bun, which fixes Claude's model list on Windows.
-- Windows-only test failures fixed.
+- Several tests that failed only on Windows now pass.

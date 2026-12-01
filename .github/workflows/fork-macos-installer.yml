@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  OFFICIAL_RELEASE: v1.4.272
+  OFFICIAL_RELEASE: v1.4.284
   ORCA_BACKGROUND_LAUNCH: '1'
 
 jobs:
