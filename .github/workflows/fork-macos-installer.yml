@@ -56,10 +56,8 @@ jobs:
       - name: Build app sources and macOS helpers
         run: |
           pnpm run build:desktop
-          pnpm run build:computer-macos
-          pnpm run build:keyboard-layout-macos
-          pnpm run build:process-footprint-macos
-          pnpm run build:notification-status-macos
+          # Every macOS helper upstream ships (menu bar, socket owner, ...), so new ones are not missed.
+          pnpm run build:native
 
       - name: Download the official apps (for their orcad templates)
         env:
