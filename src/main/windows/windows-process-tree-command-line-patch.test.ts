@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -13,11 +13,16 @@ type Addon = {
 
 const addonRequire = createRequire(import.meta.url)
 
+/** The binary the package itself loads: Orca's per-ABI build, else the build/Release fallback. */
+function addonBinaryPath(): string {
+  const buildDir = join(addonRequire.resolve('@vscode/windows-process-tree'), '..', '..', 'build')
+  const orcaBuild = join(buildDir, `orca-napi-win32-${process.arch}`, 'windows_process_tree.node')
+  return existsSync(orcaBuild) ? orcaBuild : join(buildDir, 'Release', 'windows_process_tree.node')
+}
+
 function loadAddon(): Addon {
-  const packageEntry = addonRequire.resolve('@vscode/windows-process-tree')
-  return addonRequire(
-    join(packageEntry, '..', '..', 'build', 'Release', 'windows_process_tree.node')
-  ) as Addon
+  const addon: Addon = addonRequire(addonBinaryPath())
+  return addon
 }
 
 // Windows must load our binary: the unpatched prebuilt emits identical text and would pass if skipped.
@@ -46,10 +51,7 @@ describe.runIf(process.platform === 'win32')('windows-process-tree command line 
 
   it('was built from the patched source, not the published prebuild', () => {
     // Import inspection distinguishes patched binaries; successful require and matching output cannot.
-    const packageEntry = addonRequire.resolve('@vscode/windows-process-tree')
-    const binary = readFileSync(
-      join(packageEntry, '..', '..', 'build', 'Release', 'windows_process_tree.node')
-    )
+    const binary = readFileSync(addonBinaryPath())
     expect(binary.includes('ReadProcessMemory')).toBe(false)
   })
 

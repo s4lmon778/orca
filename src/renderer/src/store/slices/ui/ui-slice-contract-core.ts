@@ -139,6 +139,7 @@ export type UiViewHistory =
   | 'skills'
   | 'artifacts'
   | 'mobile'
+  | 'office'
 
 export type UISliceCore = {
   sidebarOpen: boolean

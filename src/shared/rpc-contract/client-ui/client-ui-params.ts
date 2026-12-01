@@ -1,5 +1,6 @@
 import { GitHistoryRefName } from '../source-control/git-params'
 import * as z from 'zod'
+import { TopLevelViewSchema } from './client-ui-top-level-view-params'
 import { isFeatureTipSeenId } from '../../feature-education/feature-tips'
 import {
   WORKTREE_CARD_PROPERTIES,
@@ -104,22 +105,6 @@ export const FeatureInteractionIdParam = z.custom<FeatureInteractionId>(isFeatur
   message: 'Unknown feature interaction id'
 })
 
-export const TopLevelViewSchema = z
-  .enum([
-    'terminal',
-    'settings',
-    'tasks',
-    'activity',
-    'automations',
-    'space',
-    'skills',
-    // Bot templates was a view before it became a dialog; an older peer can still send it.
-    'botTemplates',
-    'artifacts',
-    'mobile'
-  ])
-  .transform((view) => (view === 'botTemplates' ? 'terminal' : view))
-
 export const UiUpdateFields = z
   .object({
     lastActiveRepoId: NullableString.optional(),
@@ -200,6 +185,8 @@ export const UiUpdateFields = z
     workspaceBoardColumnWidth: z.number().finite().optional(),
     sidebarBotsHeight: z.number().finite().nullable().optional(),
     sidebarProjectsFirst: z.boolean().optional(),
+    sidebarOfficeHeight: z.number().finite().nullable().optional(),
+    sidebarOfficeIndex: z.number().int().min(0).max(2).nullable().optional(),
     syncTaskStatusFromWorkspaceBoard: z.boolean().optional(),
     _workspaceStatusesDefaultOrderMigrated: z.boolean().optional(),
     _workspaceStatusesReorderedDefaultRepaired: z.boolean().optional(),
@@ -323,3 +310,5 @@ export const UiUpdate = z
   .strict()
   .default({})
   .transform(omitUndefinedValues)
+
+export { TopLevelViewSchema }

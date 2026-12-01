@@ -135,3 +135,5 @@ export type TopLevelView =
   | 'skills'
   | 'artifacts'
   | 'mobile'
+  /** An office's chat, with its members and where it runs beside it. */
+  | 'office'

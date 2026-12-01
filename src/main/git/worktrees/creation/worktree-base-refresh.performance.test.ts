@@ -15,6 +15,7 @@ import {
 
 const roots: string[] = []
 const refOpens = vi.hoisted(() => ({ count: 0 }))
+const gitCalls = { started: 0, settled: 0 }
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof FsPromises>()
@@ -70,9 +71,27 @@ function countWorktreeListings(): () => number {
     if (args.includes('worktree') && args.includes('list')) {
       listings += 1
     }
-    return original(args, options)
+    gitCalls.started += 1
+    try {
+      return await original(args, options)
+    } finally {
+      gitCalls.settled += 1
+    }
   })
   return () => listings
+}
+
+/** Waits until no counted Git call runs or starts across a check, so a detached follow-up is done with the repo. */
+async function waitForGitIdle(): Promise<void> {
+  let lastSettled = -1
+  await vi.waitFor(
+    () => {
+      const idle = gitCalls.started === gitCalls.settled && gitCalls.settled === lastSettled
+      lastSettled = gitCalls.settled
+      expect(idle).toBe(true)
+    },
+    { timeout: 25_000, interval: 500 }
+  )
 }
 
 async function refreshAndFollowUp(repoPath: string, owner: string, remoteOid: string) {
@@ -94,6 +113,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   vi.useRealTimers()
+  await waitForGitIdle()
   vi.unstubAllEnvs()
   vi.restoreAllMocks()
   // A detached follow-up's Git child can still hold the directory on Windows.

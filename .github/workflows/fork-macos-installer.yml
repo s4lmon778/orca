@@ -126,51 +126,48 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout: .github/fork
+
       - uses: actions/download-artifact@v8
         with:
           name: orca-patched-macos-installers
           path: installers
 
-      - name: Publish a release on the fork
+      # A draft: the Windows installer is built on a Windows machine and attached before publishing.
+      - name: Draft a release on the fork
         env:
           GH_TOKEN: ${{ github.token }}
           APP_VERSION: ${{ needs.build.outputs.version }}
         run: |
           set -euo pipefail
           short="${GITHUB_SHA::10}"
-          tag="patched-macos-$short"
-          cat > notes.md <<EOF
-          Patched Orca for macOS, built from \`$short\` on \`$GITHUB_REF_NAME\`.
+          tag="patched-$short"
+          cp .github/fork/release-notes.md notes.md
+          cat >> notes.md <<EOF
 
-          On top of upstream main: task groups with folders (New Conversation opens a chat in the group's
-          folder and files it under the group, groups listed above standalone sessions), a + on each
-          workspace's title row for standalone sessions, the tab bar's + filing into your task group with
-          an "Add to" picker, the worktree chevron, child folders as projects, and the Windows Claude
-          model-list fix.
+          ## Install on macOS (Apple Silicon)
 
-          **Easiest install (Apple Silicon):** paste this into Terminal. It downloads, installs and opens Orca:
+          Paste this into Terminal. It downloads, installs and opens Orca:
 
           \`\`\`
           curl -fsSL https://raw.githubusercontent.com/s4lmon778/orca/build/macos-installer/.github/fork/install-orca-mac.sh | bash
           \`\`\`
 
-          **Installing from the dmg instead:** this build is ad hoc signed, not notarized, so macOS says a
-          browser-downloaded copy "is damaged and can't be opened" (right-click Open does not help).
-          Drag Orca to Applications, then run this once in Terminal:
+          Or use \`Orca-patched-macos-arm64.dmg\`. It is ad hoc signed, not notarized, so macOS says a
+          browser-downloaded copy "is damaged and can't be opened". Drag Orca to Applications, then run
+          this once in Terminal:
 
           \`\`\`
           xattr -dr com.apple.quarantine /Applications/Orca.app
           \`\`\`
 
-          It replaces an official Orca install.
-
-          **Check you are running this build:** Orca menu, About Orca should show version \`$APP_VERSION\`.
-          A plain version such as 1.4.272 means the official app is open instead.
-
-          **Ignore Orca's update prompts:** this build reports an older base version, so Orca offers the
-          official release as an update; accepting it replaces this build and its features.
+          About Orca should show version \`$APP_VERSION\` (built from \`$short\`). This build reports an older
+          base version, so Orca offers the official release as an update; accepting it replaces this build.
           EOF
-          ls installers/*x64* >/dev/null 2>&1 || echo "No Intel (x64) build this time: its packaging self-test failed on the runner." >> notes.md
+          ls installers/*x64* >/dev/null 2>&1 || echo "No Intel (x64) Mac build this time: its packaging self-test failed on the runner." >> notes.md
           sed -i 's/^          //' notes.md
-          gh release create "$tag" installers/*.dmg --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Orca patched for macOS ($short)" --notes-file notes.md --latest
+          gh release create "$tag" installers/*.dmg --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"             --title "Orca patched for Windows and macOS ($short)" --notes-file notes.md --draft
