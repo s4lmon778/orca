@@ -15,6 +15,7 @@ const RIGHT_SIDEBAR_SUPPRESSED_VIEWS = new Set<ActiveView>([
   'skills',
   'artifacts',
   'mobile',
+  'plugins',
   // The office shows its own panel beside its chat.
   'office'
 ])

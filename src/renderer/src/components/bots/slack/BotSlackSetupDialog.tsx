@@ -1,6 +1,5 @@
 // @protected-copy: drawn inside the security-surface setup dialog
 import React, { useEffect, useId, useState } from 'react'
-import { Loader2 } from 'lucide-react'
 import { SlackIcon } from '@/components/icons/SlackIcon'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -35,13 +34,10 @@ import {
   slackSetupProblem,
   useResumeWhenHostReturns
 } from './SlackSetupProblem'
-import {
-  SlackHandOffConfirm,
-  SlackHandOffLines,
-  SlackHandOffAside,
-  SlackHandOffOfferStep
-} from './slack-hand-off-parts'
+import { SlackHandOffLines, SlackHandOffAside, SlackHandOffOfferStep } from './slack-hand-off-parts'
 import { SlackApproveStep } from './SlackApproveStep'
+import { SlackSetupPrepare } from './SlackSetupPrepare'
+import { SlackSetupProgress } from './SlackSetupProgress'
 import { SlackWaitingStep } from './SlackWaitingStep'
 import { useBotHostLabel } from '../use-bot-host-label'
 import {
@@ -86,6 +82,7 @@ function BotSlackSetupFlow({
     step.kind === 'uncertain' ||
     step.kind === 'failed' ||
     step.kind === 'token' ||
+    step.kind === 'prepare' ||
     step.kind === 'expired' ||
     step.kind === 'other-user'
   const { away, comeBack } = aside
@@ -130,7 +127,7 @@ function BotSlackSetupFlow({
         installed
           ? t('bots.slack.setup.isIn', '{{name}} is in Slack', { name: bot.name })
           : reconnecting
-            ? slackReconnectTitle(t, reconnectOffer ? hostName : null)
+            ? slackReconnectTitle(t, reconnectOffer ? hostName : null, step.unsure === true)
             : title
       }
       intro={intro}
@@ -164,24 +161,15 @@ function BotSlackSetupFlow({
   const body = ((): React.JSX.Element | null => {
     switch (step.kind) {
       case 'checking':
-      case 'setting-up': {
-        const status = (
-          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" />
-            {step.kind === 'checking'
-              ? t('bots.slack.setup.checking', 'Checking Slack…')
-              : t('bots.slack.setup.settingUp', 'Setting up your Slack app…')}
-          </p>
+      case 'setting-up':
+        return (
+          <SlackSetupProgress
+            checking={step.kind === 'checking'}
+            handOff={step.kind === 'setting-up' && step.handOff === true}
+            email={ownEmail}
+            hostName={hostName}
+          />
         )
-        return step.kind === 'setting-up' && step.handOff && ownEmail && hostName ? (
-          <div className="space-y-4">
-            <SlackHandOffConfirm email={ownEmail} host={hostName} />
-            {status}
-          </div>
-        ) : (
-          status
-        )
-      }
       case 'pick':
         return (
           <ConnectorWorkspacePicker
@@ -199,6 +187,14 @@ function BotSlackSetupFlow({
             }
           />
         )
+      case 'prepare':
+        return (
+          <SlackSetupPrepare
+            update={step.update}
+            onContinue={() => void (step.handOff ? handOff : setUp)(step.teamId)}
+            onClose={onClose}
+          />
+        )
       case 'token':
         return step.reconnect ? (
           <SlackReconnectStep
@@ -206,6 +202,7 @@ function BotSlackSetupFlow({
             hostName={hostName}
             offer={reconnectOffer}
             mine={step.mine === true}
+            unsure={step.unsure === true}
             ownEmail={ownEmail}
             error={step.error}
             onUse={(useTeamId) => void handOff(useTeamId)}
@@ -340,7 +337,7 @@ function BotSlackSetupFlow({
         }
         return (
           <div className="space-y-4">
-            <p className="text-sm text-destructive">{botSlackErrorMessage(step.code, hostName)}</p>
+            <p className="text-sm text-destructive">{botSlackErrorMessage(step, hostName)}</p>
             <DialogFooter>
               <Button variant="ghost" onClick={onClose}>
                 {t('bots.slack.setup.close', 'Close')}
@@ -366,7 +363,7 @@ function BotSlackSetupFlow({
   )
 }
 
-/** "Add connector → Slack" for one bot: the first bot in a workspace pastes a token, later ones are one click. */
+/** "Add connector → Slack" for one bot, using a saved workspace token when available. */
 export function BotSlackSetupDialog({
   bot,
   teamId,
@@ -381,13 +378,13 @@ export function BotSlackSetupDialog({
 }): React.JSX.Element {
   const t = useTranslate()
   const close = (): void => onOpenChange(false)
-  // A new open of the dialog is a fresh attempt, which opens Slack's page again.
+  const { hostId, id } = bot
   useEffect(() => {
     if (!open) {
-      forgetOpenedSlackPages(bot)
+      forgetOpenedSlackPages({ hostId, id })
     }
-    return () => forgetOpenedSlackPages(bot)
-  }, [open, bot])
+    return () => forgetOpenedSlackPages({ hostId, id })
+  }, [open, hostId, id])
   const title =
     teamId === undefined && botSlackApps(bot).length > 0
       ? t('bots.slack.setup.connectAnother', 'Connect another Slack workspace')
